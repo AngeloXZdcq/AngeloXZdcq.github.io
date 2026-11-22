@@ -129,16 +129,16 @@
     // Resumen
     add('resumen', `<div class="sec-head"><div><span class="kicker">Idea central</span><h2>Resumen</h2></div></div><p class="lead">${esc(p.resumen)}</p>
       <div class="grid g2" style="margin-top:16px">${(p.ideas || []).map((x, i) => `<div class="card pad"><span class="badge pink">${String(i + 1).padStart(2, '0')} · ${esc(x[0])}</span><p style="margin:10px 0 0">${esc(x[1])}</p></div>`).join('')}</div>
-      <div class="formula">C (mg/dL) = <span class="frac"><span>A muestra</span><span>A estándar</span></span> × 200 &nbsp;&nbsp;·&nbsp;&nbsp; VLDL = <span class="frac"><span>TG</span><span>5</span></span></div>`);
+      ${p.formula || `<div class="formula">C (mg/dL) = <span class="frac"><span>A muestra</span><span>A estándar</span></span> × 200 &nbsp;&nbsp;·&nbsp;&nbsp; VLDL = <span class="frac"><span>TG</span><span>5</span></span></div>`}`);
     // Video
-    if (p.video) add('video', `<div class="sec-head"><div><span class="kicker">Video</span><h2>La práctica en 4 minutos</h2></div></div>
+    if (p.video) add('video', `<div class="sec-head"><div><span class="kicker">Video</span><h2>La práctica en ${esc(p.video.duracion || '4 minutos')}</h2></div></div>
       <div class="video">${p.video.youtube ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(p.video.youtube)}" title="Video de la práctica" allowfullscreen loading="lazy"></iframe>` : `<video src="${esc(p.video.archivo)}" controls preload="metadata" poster="${esc(p.portada)}"></video>`}</div>`);
     // Informe
     if (p.informe) add('informe', `<div class="sec-head"><div><span class="kicker">Informe</span><h2>Informe de laboratorio</h2><p class="lead">Documento en Word, editable, con ecuaciones, esquemas y gráficos.</p></div></div>
       <div class="row">${p.informe.archivos.map((a, i) => `<a class="btn ${i ? 'g' : 'p'}" href="${esc(a[1])}" download>↓ ${esc(a[0])}</a>`).join('')}</div>
       <div class="pages">${(p.informe.vista || []).map(v => `<img src="${esc(v)}" alt="Página del informe" loading="lazy" data-lb>`).join('')}</div>`);
     // Simulador
-    if (p.simulador) add('simulador', `<div class="sec-head"><div><span class="kicker">Simulador</span><h2>De la absorbancia al perfil lipídico</h2><p class="lead">Mueve la absorbancia y observa cómo cambian la concentración, el color del tubo y la clasificación.</p></div></div><div id="sim"></div>`);
+    if (p.simulador) add('simulador', `<div class="sec-head"><div><span class="kicker">Simulador</span><h2>${esc(p.simTitulo || 'De la absorbancia al perfil lipídico')}</h2><p class="lead">${esc(p.simLead || 'Mueve la absorbancia y observa cómo cambian la concentración, el color del tubo y la clasificación.')}</p></div></div><div id="sim"></div>`);
     // Esquemas
     if (p.esquemas) add('esquemas', `<div class="sec-head"><div><span class="kicker">Esquemas animados</span><h2>Lo que no se ve a simple vista</h2></div></div>
       <div class="schem">${p.esquemas.map(e => `<div class="card"><video src="${esc(e[2])}" muted loop playsinline preload="none" poster=""></video><div class="b"><h4>${esc(e[0])}</h4><p>${esc(e[1])}</p></div></div>`).join('')}</div>`);
@@ -154,6 +154,7 @@
     add('material', `<div class="sec-head"><div><span class="kicker">Material</span><h2>Todo lo de esta práctica</h2></div></div><div class="grid g2">${mats.map(matCard).join('') || '<div class="card empty">Sin material adicional.</div>'}</div>`);
 
     if (p.simulador === 'perfil-lipidico') simLipidos($('#sim'), p);
+    if (p.simulador === 'fraccionamiento') simFraccion($('#sim'), p);
     if (C.casos[p.casos]) casos($('#casos-box'), C.casos[p.casos], 'casos-' + p.id);
     if (C.flashcards[p.flashcards]) flashcards($('#fc-box'), C.flashcards[p.flashcards], 'fc-' + p.id);
 
@@ -182,6 +183,7 @@
     return s + '</svg>';
   }
   function resultados(p) {
+    if (p.resultados.tipo === 'fraccionamiento') return resultadosFrac(p);
     const R = p.resultados, f = (a, st) => a > 0 ? a / st * 200 : null;
     const tg = R.tg.datos.map(([n, a]) => [n, a, f(a, R.tg.estandar)]), ct = R.ct.datos.map(([n, a]) => [n, a, f(a, R.ct.estandar)]);
     const tbl = (rows, cls, extra) => `<table class="t"><tr><th>Muestra</th><th>A</th><th>mg/dL</th>${extra ? '<th>VLDL</th>' : ''}<th>Clasificación</th></tr>${rows.map(([n, a, v]) => { const k = v == null ? ['na', 'No válida'] : cls(v);
@@ -190,6 +192,100 @@
       <div class="grid g2"><div class="card pad"><h3 style="margin-top:0;color:var(--navy)">Experimento 1 · Triglicéridos</h3>${barsSVG(tg.map(r => [r[0], r[2]]), 350, [[150, 'límite 150', '#e2a400'], [200, 'alto 200', '#d6335c']], clsTG)}<div style="margin-top:12px;overflow:auto">${tbl(tg, clsTG, true)}</div></div>
       <div class="card pad"><h3 style="margin-top:0;color:var(--navy)">Experimento 2 · Colesterol total</h3>${barsSVG(ct.map(r => [r[0], r[2]]), 300, [[200, 'límite 200', '#e2a400'], [240, 'muy alto 240', '#d6335c']], clsCT)}<div style="margin-top:12px;overflow:auto">${tbl(ct, clsCT, false)}</div></div></div>
       <div class="box"><b>Lectura rápida:</b> 7 de 11 sueros tuvieron TG óptimos y 8 de 10 colesteroles válidos fueron óptimos. Nadie tuvo ambos valores altos: las alteraciones fueron aisladas. Una lectura de colesterol fue negativa (−0,025) por error de pipeteo y se descartó.</div>`;
+  }
+
+  /* ---------- P09 · fraccionamiento de HDL y LDL ---------- */
+  const n1 = v => v.toFixed(1).replace('.', ','), n2 = v => v.toFixed(2).replace('.', ','), n3 = v => v.toFixed(3).replace('.', ',');
+  function clsHDL(v) { return v < 40 ? ['bad', 'Bajo'] : v < 60 ? ['warn', 'Aceptable'] : ['ok', 'Protector']; }
+  function clsLDL(v) { return v < 100 ? ['ok', 'Óptimo'] : v < 130 ? ['ok', 'Casi óptimo'] : v < 160 ? ['warn', 'Límite alto'] : v < 190 ? ['bad', 'Alto'] : ['bad', 'Muy alto']; }
+  function clsNoHDL(v) { return v < 130 ? ['ok', 'Óptimo'] : v < 160 ? ['warn', 'Límite'] : ['bad', 'Alto']; }
+  function fracCalc(ct, tg, hdl) { const vldl = tg / 5; return { vldl, fried: ct - hdl - vldl, reg: 0.974 * ct - 0.160 * tg - 0.968 * hdl + 5.361, nohdl: ct - hdl, castelli: ct / hdl }; }
+  function fracRows(R) {
+    return R.ldl.datos.map(([n, aS, ct, tg]) => { const aH = R.hdl.datos.find(x => x[0] === n)[1]; const hdl = aH / R.hdl.estandar * R.hdl.conc;
+      const sob = aS / R.ldl.estandar * R.ldl.conc; return Object.assign({ n, aH, hdl, ct, tg, sob, lab: ct - sob }, fracCalc(ct, tg, hdl)); });
+  }
+  function groupSVG(rows, series, max, lines) {
+    const W = 720, H = 300, x0 = 46, y0 = 260, top = 20, gw = (W - x0 - 10) / rows.length, bw = gw * .7 / series.length;
+    const y = v => y0 - (y0 - top) * v / max;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" style="width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:14px">`;
+    for (let v = 0; v <= max; v += 50) s += `<line x1="${x0}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f7"/><text x="${x0 - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#5b6785">${v}</text>`;
+    rows.forEach((r, i) => { series.forEach(([k, , col], j) => { const v = r[k], x = x0 + i * gw + gw * .15 + j * bw;
+      s += `<rect x="${x}" y="${y(v)}" width="${bw - 3}" height="${y0 - y(v)}" rx="4" fill="${col}"/><text x="${x + bw / 2 - 1.5}" y="${y(v) - 5}" font-size="10" font-weight="700" text-anchor="middle" fill="#0a1530">${Math.round(v)}</text>`; });
+      s += `<text x="${x0 + i * gw + gw / 2}" y="${y0 + 18}" font-size="12" text-anchor="middle" font-weight="${r.n === 'Yo' ? 800 : 500}" fill="${r.n === 'Yo' ? '#d6335c' : '#0a1530'}">${r.n === 'Yo' ? 'Mi muestra' : r.n}</text>`; });
+    lines.forEach(([v, t, c]) => { s += `<line x1="${x0}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="6 5" stroke-width="2"/><text x="${W - 10}" y="${y(v) - 5}" font-size="11" text-anchor="end" fill="${c}" font-weight="700">${t}</text>`; });
+    s += `<g font-size="12" font-weight="700">${series.map(([, lab, col], j) => `<rect x="${x0 + 10 + j * 130}" y="${H - 18}" width="12" height="12" rx="3" fill="${col}"/><text x="${x0 + 28 + j * 130}" y="${H - 8}" fill="#0a1530">${lab}</text>`).join('')}</g>`;
+    return s + '</svg>';
+  }
+  function antro(a) { const [n, sx, peso, talla, cint, cad] = a; const imc = peso / (talla * talla), icc = cint / cad, ict = cint / (talla * 100);
+    const crit = [sx === 'M' ? cint >= 102 : cint >= 88, sx === 'M' ? icc >= 0.90 : icc >= 0.85, ict >= 0.50];
+    const k = crit.filter(Boolean).length; const conf = imc > 40 || k >= 2 || (k === 1 && imc > 32.4);
+    return { n, sx, peso, talla, cint, cad, imc, icc, ict, crit, k, conf }; }
+  function resultadosFrac(p) {
+    const R = p.resultados, rows = fracRows(R);
+    const hdlT = `<table class="t"><tr><th>Muestra</th><th>A (505 nm)</th><th>HDL-c (mg/dL)</th><th>Clasificación</th></tr>${rows.map(r => { const k = clsHDL(r.hdl);
+      return `<tr class="${r.n === 'Yo' ? 'me' : ''}"><td>${r.n === 'Yo' ? 'Mi muestra' : r.n}</td><td>${n3(r.aH)}</td><td>${n2(r.hdl)}</td><td><span class="tag ${k[0]}">${k[1]}</span></td></tr>`; }).join('')}</table>`;
+    const ldlT = `<table class="t"><tr><th>Muestra</th><th>CT</th><th>TG</th><th>Friedewald</th><th>Regresión</th><th>Laboratorio</th></tr>${rows.map(r => `<tr class="${r.n === 'Yo' ? 'me' : ''}"><td>${r.n === 'Yo' ? 'Mi muestra' : r.n}</td><td>${n1(r.ct)}</td><td>${n1(r.tg)}</td><td>${n1(r.fried)}</td><td>${n1(r.reg)}</td><td>${n1(r.lab)}</td></tr>`).join('')}</table>`;
+    const an = R.antropo.map(antro);
+    const anT = `<table class="t"><tr><th>Muestra</th><th>Sexo</th><th>IMC</th><th>Cintura</th><th>ICC</th><th>ICT</th><th>Exceso de grasa</th></tr>${an.map(a => `<tr class="${a.n === 'Yo' ? 'me' : ''}"><td>${a.n === 'Yo' ? 'Mi muestra' : a.n}</td><td>${a.sx}</td><td>${n2(a.imc)}</td><td>${a.cint} cm${a.crit[0] ? ' ●' : ''}</td><td>${n2(a.icc)}${a.crit[1] ? ' ●' : ''}</td><td>${n2(a.ict)}${a.crit[2] ? ' ●' : ''}</td><td><span class="tag ${a.conf ? 'bad' : 'ok'}">${a.conf ? 'Confirmado' : 'No confirmado'}</span></td></tr>`).join('')}</table>`;
+    return `<div class="sec-head"><div><span class="kicker">Resultados</span><h2>Lo que obtuvimos</h2><p class="lead">Datos anonimizados (V1, V2…). HDL con estándar de 50 mg/dL; LDL por diferencia con estándar de 100 mg/dL; CT y TG de la práctica 8. Valores con fines académicos, no diagnósticos.</p></div></div>
+      <div class="grid g2"><div class="card pad"><h3 style="margin-top:0;color:var(--navy)">Experimento 1 · HDL-c</h3>${barsSVG(rows.map(r => [r.n, r.hdl]), 100, [[40, 'bajo < 40', '#d6335c'], [60, 'protector ≥ 60', '#1f7a52']], v => { const k = clsHDL(v); return [k[0] === 'warn' ? 'ok' : k[0] === 'ok' ? 'ok' : 'bad']; })}<div style="margin-top:12px;overflow:auto">${hdlT}</div></div>
+      <div class="card pad"><h3 style="margin-top:0;color:var(--navy)">Experimentos 2 y 3 · LDL-c por tres métodos</h3>${groupSVG(rows, [['fried', 'Friedewald', '#8fb4ff'], ['reg', 'Regresión', '#2e75b6'], ['lab', 'Laboratorio', '#ff5c8a']], 200, [[100, 'óptimo < 100', '#1f7a52']])}<div style="margin-top:12px;overflow:auto">${ldlT}</div></div></div>
+      <div class="card pad" style="margin-top:20px"><h3 style="margin-top:0;color:var(--navy)">Experimento 4 · Criterios de obesidad clínica</h3><div style="overflow:auto">${anT}</div><p class="lead" style="font-size:13px;margin-top:8px">● = medida alterada (cintura ≥ 102/88 cm, ICC ≥ 0,90/0,85, ICT ≥ 0,50). Exceso confirmado con dos medidas, una medida más IMC &gt; 32,4, o IMC &gt; 40.</p></div>
+      <div class="box"><b>Lectura rápida:</b> nadie tuvo HDL bajo y dos superamos 60 mg/dL. El LDL por diferencia no coincidió con las ecuaciones: la lectura del sobrenadante fue el punto débil y en V1 los TG altos (329 mg/dL) afectan a Friedewald. El IMC más alto (V6) no tuvo exceso de grasa confirmado y V2, con IMC normal, sí.</div>`;
+  }
+  function simFraccion(el, p) {
+    const rows = fracRows(p.resultados); let modo = 'lip';
+    el.innerHTML = `<div class="seg" id="fm" style="max-width:520px;margin-bottom:16px"><button data-m="lip" class="on">Fracciones del colesterol</button><button data-m="ob">Obesidad clínica</button></div><div id="fsim"></div>`;
+    const lip = () => {
+      $('#fsim').innerHTML = `<div class="sim"><div class="card pad">
+        <label for="ct">Colesterol total: <b id="ctv"></b> mg/dL</label><input id="ct" type="range" min="100" max="320" step="0.1">
+        <label for="tg">Triglicéridos: <b id="tgv"></b> mg/dL</label><input id="tg" type="range" min="40" max="600" step="0.1">
+        <label for="ah">Absorbancia del HDL (estándar 50 mg/dL = <input class="num" id="as" type="number" step="0.001" min="0.01" value="${p.resultados.hdl.estandar}" style="width:90px;display:inline-block">): <b id="ahv"></b></label><input id="ah" type="range" min="0.05" max="0.8" step="0.001">
+        <label>Valores de la práctica</label><div class="row" id="pres">${rows.map(r => `<button class="pill" data-n="${r.n}">${r.n === 'Yo' ? 'Mi muestra' : r.n}</button>`).join('')}</div>
+        <div class="box" id="exp" style="margin-top:16px"></div></div>
+        <div class="out"><div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9fb4de;font-weight:800">¿En qué viaja el colesterol?</div>
+          <div id="stack" style="display:flex;height:46px;border-radius:12px;overflow:hidden;margin:14px 0 6px"></div><div id="stl" class="unit" style="display:flex;gap:14px;flex-wrap:wrap"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;margin-top:16px;gap:14px" id="kp"></div><div class="calc" id="calc"></div></div></div>`;
+      const set = n => { const r = rows.find(x => x.n === n); $('#ct').value = r.ct; $('#tg').value = r.tg; $('#ah').value = r.aH; upd(); };
+      const kp = (lab, v, k) => `<div><div class="unit">${lab}</div><div style="font-size:30px;font-weight:800">${v}</div>${k ? `<span class="tag ${k[0]}">${k[1]}</span>` : ''}</div>`;
+      const upd = () => {
+        const ct = +$('#ct').value, tg = +$('#tg').value, ah = +$('#ah').value, st = +$('#as').value || p.resultados.hdl.estandar;
+        const hdl = ah / st * 50, c = fracCalc(ct, tg, hdl), ok = tg < 400 && c.fried > 0;
+        $('#ctv').textContent = n1(ct); $('#tgv').textContent = n1(tg); $('#ahv').textContent = n3(ah);
+        const ldl = Math.max(0, c.fried), parts = [['HDL', hdl, '#5fa8ff'], ['LDL', ldl, '#f4a261'], ['VLDL', c.vldl, '#ffd166']], tot = parts.reduce((a, b) => a + b[1], 0);
+        $('#stack').innerHTML = parts.map(([n, v, col]) => `<i style="width:${v / tot * 100}%;background:${col};display:block"></i>`).join('');
+        $('#stl').innerHTML = parts.map(([n, v, col]) => `<span><b style="color:${col}">■</b> ${n} ${n1(v)} (${Math.round(v / tot * 100)} %)</span>`).join('');
+        $('#kp').innerHTML = kp('HDL-c', n1(hdl), clsHDL(hdl)) + kp('LDL-c (Friedewald)', ok ? n1(c.fried) : 'no válida', ok ? clsLDL(c.fried) : ['bad', 'TG ≥ 400']) +
+          kp('LDL-c (regresión)', n1(c.reg), clsLDL(c.reg)) + kp('Colesterol no-HDL', n1(c.nohdl), clsNoHDL(c.nohdl)) +
+          kp('Índice CT/HDL', n2(c.castelli), c.castelli < 4.5 ? ['ok', 'Bajo riesgo'] : ['bad', 'Riesgo aumentado']) + kp('VLDL (TG/5)', n1(c.vldl), c.vldl <= 30 ? ['ok', '≤ 30'] : ['warn', '> 30']);
+        $('#calc').innerHTML = `HDL = (${n3(ah)} / ${n3(st)}) × 50 = ${n2(hdl)}<br>LDL = ${n1(ct)} − ${n1(hdl)} − ${n1(tg)}/5 = ${ok ? n2(c.fried) : 'no aplicable (TG ≥ 400)'}<br>Regresión = 0,974·CT − 0,160·TG − 0,968·HDL + 5,361 = ${n2(c.reg)}`;
+        $('#exp').innerHTML = tg >= 400 ? '<b>Ojo:</b> con TG ≥ 400 mg/dL la VLDL deja de ser TG/5 y Friedewald subestima el LDL: hay que medirlo directo o usar el colesterol no-HDL.' :
+          '<b>¿Qué pasa?</b> Con el mismo colesterol total, sube el HDL y baja el LDL: cambia el riesgo aunque el CT no se mueva. Prueba mover solo la absorbancia del HDL.';
+      };
+      ['ct', 'tg', 'ah', 'as'].forEach(i => $('#' + i).oninput = upd); $('#pres').onclick = e => { const b = e.target.closest('button'); if (b) set(b.dataset.n); }; set('Yo');
+    };
+    const ob = () => {
+      $('#fsim').innerHTML = `<div class="sim"><div class="card pad"><div class="seg" id="sx"><button data-s="M" class="on">Varón</button><button data-s="F">Mujer</button></div>
+        <label for="pe">Peso: <b id="pev"></b> kg</label><input id="pe" type="range" min="40" max="140" step="0.5" value="69">
+        <label for="ta">Talla: <b id="tav"></b> m</label><input id="ta" type="range" min="1.40" max="2.00" step="0.01" value="1.68">
+        <label for="ci">Cintura: <b id="civ"></b> cm</label><input id="ci" type="range" min="55" max="150" step="1" value="81">
+        <label for="ca">Cadera: <b id="cav"></b> cm</label><input id="ca" type="range" min="70" max="160" step="1" value="90">
+        <div class="box" style="margin-top:16px"><b>Regla de la práctica:</b> el IMC solo criba. El exceso de grasa se confirma con dos medidas alteradas, una medida más IMC &gt; 32,4, o IMC &gt; 40 (Comisión de Lancet, 2025).</div></div>
+        <div class="out"><div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9fb4de;font-weight:800">Del IMC al diagnóstico</div><div style="display:grid;grid-template-columns:1fr 1fr;margin-top:14px;gap:14px" id="ok2"></div>
+          <div style="margin-top:16px"><span class="tag" id="res" style="font-size:15px;padding:6px 12px"></span></div><div class="calc" id="c2"></div></div></div>`;
+      let sx = 'M';
+      const upd = () => { const a = antro(['', sx, +$('#pe').value, +$('#ta').value, +$('#ci').value, +$('#ca').value]);
+        $('#pev').textContent = n1(a.peso); $('#tav').textContent = n2(a.talla); $('#civ').textContent = a.cint; $('#cav').textContent = a.cad;
+        const box = (lab, v, alt, lim) => `<div><div class="unit">${lab}</div><div style="font-size:30px;font-weight:800">${v}</div><span class="tag ${alt ? 'bad' : 'ok'}">${alt ? 'alterado' : 'normal'} · ${lim}</span></div>`;
+        $('#ok2').innerHTML = `<div><div class="unit">IMC (cribado)</div><div style="font-size:30px;font-weight:800">${n1(a.imc)}</div><span class="tag ${a.imc >= 30 ? 'bad' : a.imc >= 25 ? 'warn' : 'ok'}">${a.imc >= 30 ? 'obesidad' : a.imc >= 25 ? 'sobrepeso' : 'normal'}</span></div>` +
+          box('Cintura', a.cint + ' cm', a.crit[0], sx === 'M' ? '≥ 102' : '≥ 88') + box('ICC', n2(a.icc), a.crit[1], sx === 'M' ? '≥ 0,90' : '≥ 0,85') + box('ICT', n2(a.ict), a.crit[2], '≥ 0,50');
+        const r = $('#res'); r.className = 'tag ' + (a.conf ? 'bad' : 'ok'); r.textContent = a.conf ? 'Exceso de grasa confirmado' : 'Exceso de grasa no confirmado';
+        $('#c2').innerHTML = `IMC = ${n1(a.peso)} / ${n2(a.talla)}² = ${n2(a.imc)}<br>ICC = ${a.cint} / ${a.cad} = ${n2(a.icc)} · ICT = ${a.cint} / ${Math.round(a.talla * 100)} = ${n2(a.ict)}<br>Medidas alteradas: ${a.k} de 3${a.conf ? ' → evaluar función de órganos (clínica o preclínica)' : ''}`; };
+      $('#sx').onclick = e => { const b = e.target.closest('button'); if (!b) return; sx = b.dataset.s; [...$('#sx').children].forEach(x => x.classList.toggle('on', x === b)); upd(); };
+      ['pe', 'ta', 'ci', 'ca'].forEach(i => $('#' + i).oninput = upd); upd();
+    };
+    $('#fm').onclick = e => { const b = e.target.closest('button'); if (!b) return; modo = b.dataset.m; [...$('#fm').children].forEach(x => x.classList.toggle('on', x === b)); modo === 'lip' ? lip() : ob(); };
+    lip();
   }
 
   /* ---------- simulador de perfil lipídico ---------- */

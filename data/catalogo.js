@@ -34,6 +34,61 @@ window.PORTAFOLIO = {
   /* ---------- PRÁCTICAS ---------- */
   practicas: [
     {
+      id: "bq-p09", curso: "bioquimica", numero: 9, fecha: "2026-11-18",
+      titulo: "Perfil lipídico II",
+      subtitulo: "Fraccionamiento de HDL y LDL, riesgo cardiovascular y criterios de obesidad clínica",
+      portada: "material/bioquimica/p09/portada.jpg",
+      resumen: "Con los sueros de la práctica 8, congelados, separamos las lipoproteínas por precipitación selectiva: los polianiones con Mg²⁺ precipitan las que tienen apo B y en el sobrenadante queda lo que se mide. Calculamos el HDL-c y el LDL-c por diferencia, los comparamos con las ecuaciones de Friedewald y de regresión, y aplicamos los nuevos criterios de obesidad clínica.",
+      ideas: [
+        ["Experimento 1", "HDL-c · 500 µL suero + 50 µL precipitante · 40 min a 2–10 °C · 3000 rpm · estándar 50 mg/dL · 505 nm"],
+        ["Experimento 2", "LDL-c · 200 µL suero + 100 µL precipitante · 15 min a 20–25 °C · sobrenadante = HDL + VLDL · LDL = CT − sobrenadante"],
+        ["Experimento 3", "LDL-c calculado: Friedewald (CT − HDL − TG/5) y regresión (0,974·CT − 0,160·TG − 0,968·HDL + 5,361)"],
+        ["Experimento 4", "IMC solo criba; el exceso de grasa se confirma con cintura, ICC o ICT (Comisión de Lancet, 2025)"]
+      ],
+      formula: '<div class="formula">HDL-c = <span class="frac"><span>A muestra</span><span>A estándar</span></span> × 50 &nbsp;&nbsp;·&nbsp;&nbsp; LDL = CT − HDL − <span class="frac"><span>TG</span><span>5</span></span></div>',
+      video: { archivo: "material/bioquimica/p09/video/Video_P09_Perfil_lipidico_II.mp4", youtube: "", duracion: "3 minutos y medio" },
+      simulador: "fraccionamiento",
+      simTitulo: "Mismo colesterol total, distinto riesgo",
+      simLead: "Mueve el colesterol total, los triglicéridos y la absorbancia del HDL; o cambia a la pestaña de obesidad clínica.",
+      informe: {
+        archivos: [
+          ["Informe completo (Word)", "material/bioquimica/p09/informe/Informe_P09_Perfil_lipidico_II_COMPLETO.docx"],
+          ["Versión para escribir a mano (Word)", "material/bioquimica/p09/informe/Informe_P09_Perfil_lipidico_II_PARA_MANO.docx"]
+        ],
+        vista: ["material/bioquimica/p09/informe/vista/p-01.jpg", "material/bioquimica/p09/informe/vista/p-04.jpg",
+                "material/bioquimica/p09/informe/vista/p-08.jpg", "material/bioquimica/p09/informe/vista/p-11.jpg"]
+      },
+      esquemas: [
+        ["LDL aterogénica y HDL antiaterogénica", "De la LDL oxidada a la célula espumosa; la HDL retira colesterol.", "material/bioquimica/p09/esquemas/pared-arterial.mp4"],
+        ["Precipitación selectiva del HDL", "Polianión + Mg²⁺ + apo B: sedimentan LDL y VLDL.", "material/bioquimica/p09/esquemas/precipitacion-hdl.mp4"],
+        ["Precipitación de la LDL", "Solo precipita la LDL; en el sobrenadante quedan HDL y VLDL.", "material/bioquimica/p09/esquemas/precipitacion-ldl.mp4"],
+        ["Lectura a 505 nm", "Mi muestra y el estándar: HDL-c = (0,413 / 0,329) × 50.", "material/bioquimica/p09/esquemas/espectrofotometro.mp4"],
+        ["Del IMC al diagnóstico", "IMC, confirmación del exceso de grasa y obesidad clínica o preclínica.", "material/bioquimica/p09/esquemas/imc-diagnostico.mp4"]
+      ],
+      galeria: [
+        ["mesa-materiales.jpg", "Mesa de trabajo"],
+        ["reactivos-precipitantes.jpg", "Colesterol líquido y precipitantes de HDL y LDL"],
+        ["micropipetas.jpg", "Micropipetas, puntas y tubos"],
+        ["suero-precipitante.jpg", "500 µL de suero + 50 µL de precipitante"],
+        ["mezcla-sin-invertir.jpg", "Mezcla sin invertir el tubo"],
+        ["bano-maria.jpg", "Incubación en baño maría a 37 °C"],
+        ["tubos-rosados.jpg", "Batería tras la reacción: problema rosado, blanco pálido"],
+        ["lectura-estandar-hdl.jpg", "Estándar de HDL: A = 0,329"],
+        ["lecturas-hdl.jpg", "Lecturas de HDL a 505 nm"],
+        ["lecturas-ldl.jpg", "Lecturas del sobrenadante de LDL"],
+        ["bateria-rotulada.jpg", "Batería de tubos rotulados"]
+      ],
+      /* Resultados anonimizados: "Yo" es mi muestra. hdl/ldl: [muestra, absorbancia(, CT, TG de la práctica 8)]; antropo: [muestra, sexo, peso kg, talla m, cintura cm, cadera cm] */
+      resultados: {
+        tipo: "fraccionamiento",
+        hdl: { estandar: 0.329, conc: 50, datos: [["Yo",0.413],["V1",0.289],["V2",0.324],["V3",0.492]] },
+        ldl: { estandar: 0.374, conc: 100, datos: [["Yo",0.358,160.77,67.13],["V1",0.134,150.83,328.67],["V2",0.123,202.21,134.27],["V3",0.110,167.96,125.87]] },
+        antropo: [["Yo","M",69,1.68,81,90],["V2","M",72,1.71,90,96],["V4","M",63,1.73,81,95],["V5","F",78,1.71,94,111],["V6","F",79,1.58,82,105]]
+      },
+      casos: "fraccionamiento-lipidico",
+      flashcards: "fraccionamiento-lipidico"
+    },
+    {
       id: "bq-p08", curso: "bioquimica", numero: 8, fecha: "2026-11-13",
       titulo: "Perfil lipídico I",
       subtitulo: "Determinación cuantitativa de colesterol total y triglicéridos en suero",
@@ -91,6 +146,20 @@ window.PORTAFOLIO = {
   /* ---------- MATERIAL (biblioteca) ----------
      tipo: informe | video | simulador | esquema | casos | flashcards | presentacion | canva | documento | enlace */
   materiales: [
+    { titulo: "Informe P09 · Perfil lipídico II (completo)", curso: "bioquimica", practica: "bq-p09", tipo: "informe", fecha: "2026-11-21",
+      url: "material/bioquimica/p09/informe/Informe_P09_Perfil_lipidico_II_COMPLETO.docx", descripcion: "Word editable con ecuaciones, esquemas dibujados, figura de artículo y gráficos." },
+    { titulo: "Informe P09 · versión para escribir a mano", curso: "bioquimica", practica: "bq-p09", tipo: "informe", fecha: "2026-11-22",
+      url: "material/bioquimica/p09/informe/Informe_P09_Perfil_lipidico_II_PARA_MANO.docx", descripcion: "Mismo diseño, con cuadriculado para completar a mano." },
+    { titulo: "Video · Perfil lipídico II", curso: "bioquimica", practica: "bq-p09", tipo: "video", fecha: "2026-11-22",
+      url: "practica.html?id=bq-p09#video", descripcion: "3 min 24 s · narración, esquemas animados y resultados." },
+    { titulo: "Simulador · fracciones del colesterol y obesidad clínica", curso: "bioquimica", practica: "bq-p09", tipo: "simulador", fecha: "2026-11-22",
+      url: "practica.html?id=bq-p09#simulador", descripcion: "HDL, LDL (Friedewald y regresión), no-HDL, CT/HDL, IMC, ICC e ICT." },
+    { titulo: "Esquemas animados P09", curso: "bioquimica", practica: "bq-p09", tipo: "esquema", fecha: "2026-11-22",
+      url: "practica.html?id=bq-p09#esquemas", descripcion: "Pared arterial, precipitación de HDL y LDL, espectrofotómetro e IMC." },
+    { titulo: "Casos clínicos · HDL, LDL y obesidad", curso: "bioquimica", practica: "bq-p09", tipo: "casos", fecha: "2026-11-22",
+      url: "practica.html?id=bq-p09#casos", descripcion: "6 casos con retroalimentación." },
+    { titulo: "Flashcards · perfil lipídico II", curso: "bioquimica", practica: "bq-p09", tipo: "flashcards", fecha: "2026-11-22",
+      url: "practica.html?id=bq-p09#flashcards", descripcion: "16 tarjetas para repasar." },
     { titulo: "Informe P08 · Perfil lipídico I (completo)", curso: "bioquimica", practica: "bq-p08", tipo: "informe", fecha: "2026-11-14",
       url: "material/bioquimica/p08/informe/Informe_P08_Perfil_lipidico_COMPLETO.docx", descripcion: "Word editable con ecuaciones, esquemas y gráficos." },
     { titulo: "Informe P08 · versión para escribir a mano", curso: "bioquimica", practica: "bq-p08", tipo: "informe", fecha: "2026-11-14",
