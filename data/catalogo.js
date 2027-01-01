@@ -146,6 +146,8 @@ window.PORTAFOLIO = {
   /* ---------- MATERIAL (biblioteca) ----------
      tipo: informe | video | simulador | esquema | casos | flashcards | presentacion | canva | documento | enlace */
   materiales: [
+    { titulo: "Arcanos de guardia · juego de cartas en línea", curso: "bioquimica", tipo: "enlace", fecha: "2026-12-31",
+      url: "arcanos/", descripcion: "Órganos, virus y remedios para jugar con amigos. Pon tu nombre y entra, sin cuenta." },
     { titulo: "Informe P09 · Perfil lipídico II (completo)", curso: "bioquimica", practica: "bq-p09", tipo: "informe", fecha: "2026-11-21",
       url: "material/bioquimica/p09/informe/Informe_P09_Perfil_lipidico_II_COMPLETO.docx", descripcion: "Word editable con ecuaciones, esquemas dibujados, figura de artículo y gráficos." },
     { titulo: "Informe P09 · versión para escribir a mano", curso: "bioquimica", practica: "bq-p09", tipo: "informe", fecha: "2026-11-22",
